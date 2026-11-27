@@ -1,0 +1,49 @@
+/* ==========================================================================
+   BARAKO — animations.css
+   Keyframes, reveal-on-scroll and reduced-motion overrides.
+   ========================================================================== */
+
+@keyframes sheet-in { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes sheet-out { from { transform: translateY(var(--drag, 0)); } to { transform: translateY(100%); } }
+@keyframes panel-in { from { transform: translateX(105%); } to { transform: translateX(0); } }
+@keyframes panel-out { from { transform: translateX(0); } to { transform: translateX(105%); } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes alert-in { from { opacity: 0; transform: scale(1.12); } }
+@keyframes toast-in { from { opacity: 0; transform: translateY(-24px) scale(0.92); } }
+@keyframes toast-out { to { opacity: 0; transform: translateY(-16px) scale(0.96); } }
+@keyframes pulse { 50% { opacity: 0.25; } }
+@keyframes stamp-press {
+  0% { transform: scale(1.6) rotate(-14deg); opacity: 0; }
+  55% { transform: scale(0.92) rotate(3deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0); }
+}
+@keyframes cue-bob { 50% { transform: translateY(6px); } }
+@keyframes hero-zoom { from { transform: scale(1.08); } to { transform: scale(1); } }
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } }
+@keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+
+.hero-media img { animation: hero-zoom 2.4s var(--ease) both; }
+.hero-inner > * { animation: rise 0.9s var(--ease) both; }
+.hero-inner > :nth-child(2) { animation-delay: 0.08s; }
+.hero-inner > :nth-child(3) { animation-delay: 0.18s; }
+.hero-inner > :nth-child(4) { animation-delay: 0.26s; }
+.scroll-cue .icon { animation: cue-bob 2s ease-in-out infinite; }
+
+.stamp.is-new svg { animation: stamp-press 0.7s var(--spring) both; }
+.is-shaking { animation: shake 0.4s ease; }
+
+/* Reveal on scroll (JS adds .reveal, then .is-in) */
+.js .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.8s var(--ease), transform 0.8s var(--ease); }
+.js .reveal.is-in { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .js .reveal { opacity: 1; transform: none; }
+  .scene-layer { transform: none !important; }
+}

@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0A2736">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <script>document.documentElement.classList.add('js');</script>
+  <title>BARAKO — Explore Batangas</title>
+  <meta name="description" content="BARAKO is a scroll-driven journey through Batangas, Philippines: six destinations, cultural challenges, a digital explorer passport and a map of community memories.">
+  <meta property="og:title" content="BARAKO — Explore Batangas">
+  <meta property="og:description" content="Where mountains meet the sea, every road carries a story.">
+  <meta property="og:image" content="assets/images/hero-taal.jpg">
+
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
+  <link rel="preload" as="image" href="assets/images/hero-taal.jpg" fetchpriority="high">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,400;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+
+  <link rel="stylesheet" href="styles/main.css">
+  <link rel="stylesheet" href="styles/components.css">
+  <link rel="stylesheet" href="styles/animations.css">
+  <link rel="stylesheet" href="styles/responsive.css">
+</head>
+
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- Shared icons -->
+  <svg class="svg-defs" aria-hidden="true" focusable="false">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 10.5 12 3.8l8.5 6.7V20a.8.8 0 0 1-.8.8H15v-6h-6v6H4.3a.8.8 0 0 1-.8-.8Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="18" cy="6" r="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.4 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4Zm0 0v14m6-12v14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-passport" viewBox="0 0 24 24"><rect x="5" y="2.8" width="14" height="18.4" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="10.5" r="3.4" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8.5 17h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11Z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="10" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 5.5l6.5 6.5-6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v15M5.5 13 12 19.5 18.5 13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5Z" fill="currentColor"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6.5" y="5.5" width="4" height="13" rx="1" fill="currentColor"/><rect x="13.5" y="5.5" width="4" height="13" rx="1" fill="currentColor"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="9" cy="10" r="1.8" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 11v2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 6.5h15M9.5 6.5V4.5h5v2M6.5 6.5l1 13h9l1-13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+    <symbol id="i-locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  </svg>
+
+  <!-- ============================== TOP BAR ============================== -->
+  <header class="topbar" id="topbar">
+    <a class="wordmark" href="#home" data-nav-link="home" aria-label="BARAKO — back to top">BARAKO</a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="#home" data-nav="home">Home</a>
+      <a href="#journey" data-nav="journey">Journey</a>
+      <a href="#map" data-nav="map">Map</a>
+      <a href="#memories" data-nav="memories">Memories</a>
+    </nav>
+    <button class="passport-pill" type="button" id="passportPill" data-open-passport aria-describedby="passportPillHint">
+      <span class="passport-pill-ring" aria-hidden="true"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5"/><circle class="ring-fill" cx="18" cy="18" r="15.5" pathLength="100"/></svg></span>
+      <span class="passport-pill-text">
+        <span class="passport-pill-count"><span data-stamp-count>0</span>/<span data-stamp-total>7</span></span>
+        <span class="passport-pill-label">Passport</span>
+      </span>
+      <span class="visually-hidden" id="passportPillHint">stamps collected. Open your explorer passport.</span>
+    </button>
+  </header>
+
+  <main id="main" tabindex="-1">
+
+    <!-- ============================== HERO ============================== -->
+    <section class="hero" id="home" aria-labelledby="heroTitle">
+      <div class="hero-media" aria-hidden="true">
+        <img src="assets/images/hero-taal.jpg" alt="" width="1920" height="1280" fetchpriority="high">
+      </div>
+      <div class="hero-inner">
+        <p class="hero-locale"><span>Batangas, Philippines</span><span aria-hidden="true">·</span><span>13.9° N 121.0° E</span></p>
+        <h1 class="hero-title display" id="heroTitle">Where mountains meet the sea, every road carries a story.</h1>
+        <p class="hero-lede">Scroll a trail through six places in Batangas. Earn passport stamps along the way, then pin your own memories to the map.</p>
+        <div class="hero-actions">
+          <a class="btn btn--light" href="#journey">Start exploring <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="btn btn--glass" href="#map"><svg class="icon" aria-hidden="true"><use href="#i-map"/></svg> Explore the map</a>
+        </div>
+      </div>
+      <a class="scroll-cue" href="#about" aria-label="Scroll to introduction">
+        <svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>
+      </a>
+      <p class="hero-credit">Taal Lake at dusk</p>
+    </section>
+
+    <!-- ============================== INTRO ============================== -->
+    <section class="intro" id="about" aria-labelledby="introTitle">
+      <div class="shell intro-grid">
+        <div class="intro-lead">
+          <p class="eyebrow">Experience. Explore. Belong.</p>
+          <h2 class="display display--lg" id="introTitle">A province you read with your <em>feet.</em></h2>
+        </div>
+        <div class="intro-body">
+          <p class="lede">Barako is the old word for strength in Batangas — the coffee, the people, the way the land rises straight from the sea into volcano country. This trail moves the way the province does: coast, old town, crater, ridge, reef, and shore.</p>
+          <ol class="howto">
+            <li><span class="howto-n">01</span><div><h3>Scroll the trail</h3><p>Each stop opens as you reach it. The trail bar tracks where you are.</p></div></li>
+            <li><span class="howto-n">02</span><div><h3>Earn your stamps</h3><p>Stamps come from finishing a checkpoint, not from scrolling past it.</p></div></li>
+            <li><span class="howto-n">03</span><div><h3>Leave a memory</h3><p>Pin a photo, a story and a sound to the map.</p></div></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== JOURNEY ============================== -->
+    <section class="journey" id="journey" aria-labelledby="journeyTitle">
+      <header class="shell journey-head">
+        <p class="eyebrow">The Batangas Trail</p>
+        <h2 class="display display--lg" id="journeyTitle">Six stops, <em>one trail.</em></h2>
+        <p class="journey-note">A curated route for storytelling, not a driving itinerary — the stops are far apart, so plan real trips locally.</p>
+      </header>
+
+      <div class="trailbar" id="trailbar" role="navigation" aria-label="Trail progress">
+        <div class="trailbar-inner">
+          <p class="trailbar-now" aria-live="polite"><span class="trailbar-index" id="trailIndex">01</span><span class="trailbar-name" id="trailName">Nasugbu Coast</span></p>
+          <ol class="trailbar-nodes" id="trailNodes">
+            <li><a href="#stop-nasugbu" data-node="nasugbu" aria-label="Stop 1, Nasugbu Coast"></a></li>
+            <li><a href="#stop-taal-heritage" data-node="taal-heritage" aria-label="Stop 2, Taal Heritage Town"></a></li>
+            <li><a href="#stop-taal-volcano" data-node="taal-volcano" aria-label="Stop 3, Taal Volcano"></a></li>
+            <li><a href="#stop-maculot" data-node="maculot" aria-label="Stop 4, Mt. Maculot"></a></li>
+            <li><a href="#stop-anilao" data-node="anilao" aria-label="Stop 5, Anilao"></a></li>
+            <li><a href="#stop-laiya" data-node="laiya" aria-label="Stop 6, Laiya"></a></li>
+          </ol>
+          <div class="trailbar-track" aria-hidden="true"><span id="trailFill"></span></div>
+          <span class="visually-hidden" id="trailPct" aria-live="off">0% explored</span>
+        </div>
+      </div>
+
+      <!-- STOP 01 — NASUGBU -->
+      <article class="stop stop--bleed" id="stop-nasugbu" data-stop="nasugbu" data-index="01" aria-labelledby="h-nasugbu">
+        <figure class="stop-bleed-media">
+          <img src="assets/images/gallery-calayo.jpg" alt="Waves washing onto the pale sand of Calayo Beach in Nasugbu, with forested hills behind" width="1280" height="853" loading="lazy" decoding="async">
+        </figure>
+        <div class="shell stop-bleed-body">
+          <div class="stop-intro">
+            <p class="stop-meta"><span class="stop-num">01</span> Nasugbu · Western coast</p>
+            <h3 class="display stop-title" id="h-nasugbu">Nasugbu Coast</h3>
+            <p>On the province's western edge, Nasugbu's coves open onto the West Philippine Sea. Calayo's beach curves under green headlands; offshore, boats run out to Fortune Island and its cliff-top columns.</p>
+            <button class="link-btn" type="button" data-map-focus="fortune"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg> Fortune Island on the map</button>
+          </div>
+          <section class="checkpoint" aria-labelledby="cp-nasugbu" data-challenge="scratch-fortune">
+            <header class="checkpoint-head">
+              <p class="checkpoint-kicker">Checkpoint · Scratch to reveal</p>
+              <h4 id="cp-nasugbu">What waits off the coast?</h4>
+              <p class="checkpoint-hint">Drag across the mist to uncover it.</p>
+            </header>
+            <div class="scratch" id="scratch">
+              <img src="assets/images/dest-fortune.jpg" alt="Greek-style columns standing on a limestone cliff above the sea at Fortune Island" width="1280" height="850" loading="lazy" decoding="async">
+              <canvas class="scratch-canvas" id="scratchCanvas" aria-hidden="true"></canvas>
+              <div class="scratch-meter" aria-hidden="true"><span id="scratchMeter"></span></div>
+            </div>
+            <div class="checkpoint-reveal" id="scratchReveal" hidden>
+              <p><strong>Fortune Island.</strong> Its Greek-style columns are the remains of a former resort, standing on limestone cliffs off Nasugbu.</p>
+            </div>
+            <div class="checkpoint-foot">
+              <button class="btn btn--quiet btn--sm" type="button" id="scratchAlt">Reveal without scratching</button>
+              <span class="stamp-chip" data-stamp-chip="nasugbu"></span>
+            </div>
+          </section>
+        </div>
+      </article>
+
+      <!-- STOP 02 — TAAL HERITAGE -->
+      <article class="stop stop--collage" id="stop-taal-heritage" data-stop="taal-heritage" data-index="02" aria-labelledby="h-heritage">
+        <div class="shell collage-grid">
+          <div class="stop-intro">
+            <p class="stop-meta"><span class="stop-num">02</span> Taal · Heritage town</p>
+            <h3 class="display stop-title" id="h-heritage">Taal Heritage Town</h3>
+            <p>Taal grew rich on trade, and the town still shows it: ancestral houses with capiz windows, coral-stone walls, and the Minor Basilica of St. Martin of Tours watching over it all from the hill.</p>
+            <dl class="fieldnotes">
+              <div><dt>Look for</dt><dd>The Marcela Agoncillo house, now a museum</dd></div>
+              <div><dt>Made here</dt><dd>The balisong, Taal's folding knife</dd></div>
+            </dl>
+            <button class="link-btn" type="button" data-map-focus="taal-heritage"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg> Taal on the map</button>
+          </div>
+          <figure class="collage-a">
+            <img src="assets/images/culture-heritage.jpg" alt="The Ylagan-De La Rosa ancestral house in Taal with stone base and wooden upper floor" width="1280" height="964" loading="lazy" decoding="async">
+            <figcaption>Ylagan-De La Rosa house</figcaption>
+          </figure>
+          <figure class="collage-b">
+            <img src="assets/images/culture-basilica.jpg" alt="The stone facade of the Minor Basilica of St. Martin of Tours in Taal" width="1600" height="1067" loading="lazy" decoding="async">
+            <figcaption>Minor Basilica of St. Martin of Tours</figcaption>
+          </figure>
+          <blockquote class="pullquote">The past here is not behind glass. It is in the walls, the windows, and the way people still greet the morning.</blockquote>
+          <section class="checkpoint checkpoint--wide" aria-labelledby="cp-heritage" data-challenge="trivia-heritage">
+            <header class="checkpoint-head">
+              <p class="checkpoint-kicker">Checkpoint · Cultural trivia</p>
+              <h4 id="cp-heritage">Know the old town</h4>
+            </header>
+            <div class="trivia" data-trivia="trivia-heritage"></div>
+            <div class="checkpoint-foot"><span class="stamp-chip" data-stamp-chip="taal-heritage"></span></div>
+          </section>
+        </div>
+      </article>
+
+      <!-- INTERLUDE — KAPENG BARAKO -->
+      <section class="interlude" id="stop-barako" aria-labelledby="h-barako" data-interlude="barako">
+        <div class="shell interlude-grid">
+          <div class="interlude-copy">
+            <p class="eyebrow eyebrow--light">Interlude · Lipa</p>
+            <h3 class="display display--lg" id="h-barako">Fuel for the road: <em>kapeng barako.</em></h3>
+            <p>Batangas coffee is liberica — a large, irregular bean that brews strong and smells of it. In many homes it still goes into a pot, simmers, and is strained into the cup, often sweetened with muscovado.</p>
+            <figure class="interlude-photo">
+              <img src="assets/images/food-kape.jpg" alt="Coffee splashing out of an enamel mug beside dark roasted beans" width="1280" height="830" loading="lazy" decoding="async">
+            </figure>
+          </div>
+          <section class="checkpoint checkpoint--dark" aria-labelledby="cp-brew" data-challenge="brew-barako">
+            <header class="checkpoint-head">
+              <p class="checkpoint-kicker">Bonus checkpoint · Brew your barako</p>
+              <h4 id="cp-brew">Put the steps in order</h4>
+              <p class="checkpoint-hint">Drag a step by its handle, or use the arrow buttons. Then pour.</p>
+            </header>
+            <ol class="brew-list" id="brewList" aria-describedby="brewStatus"></ol>
+            <p class="brew-status" id="brewStatus" role="status"></p>
+            <div class="checkpoint-foot">
+              <button class="btn btn--light btn--sm" type="button" id="brewCheck">Pour the cup</button>
+              <button class="btn btn--quiet-light btn--sm" type="button" id="brewShuffle">Shuffle again</button>
+              <span class="stamp-chip" data-stamp-chip="barako"></span>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- STOP 03 — TAAL VOLCANO -->
+      <article class="stop stop--parallax" id="stop-taal-volcano" data-stop="taal-volcano" data-index="03" aria-labelledby="h-volcano">
+        <div class="shell parallax-head">
+          <div class="stop-intro">
+            <p class="stop-meta"><span class="stop-num">03</span> Talisay · Taal Lake</p>
+            <h3 class="display stop-title" id="h-volcano">Taal Volcano</h3>
+            <p>Taal Lake fills a vast caldera, and Volcano Island rises from its middle. The island is a Permanent Danger Zone: the view belongs to the shore at Talisay and to the ridge above it. Always check PHIVOLCS advisories first.</p>
+            <button class="link-btn" type="button" data-map-focus="taal-volcano"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg> Talisay viewpoint on the map</button>
+          </div>
+        </div>
+        <section class="checkpoint checkpoint--scene" aria-labelledby="cp-volcano" data-challenge="parallax-taal">
+          <div class="scene" id="scene">
+            <div class="scene-layer scene-sky" aria-hidden="true"></div>
+            <div class="scene-layer scene-back" data-depth="0.12">
+              <svg viewBox="0 0 1200 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 250 C120 210 220 190 330 200 S560 170 700 185 S960 160 1080 190 L1200 200 V500 H0Z" fill="#5E7E86"/><path d="M0 280 C200 255 380 240 600 250 S1000 235 1200 245 V500 H0Z" fill="#4C6C75"/></svg>
+              <button class="hotspot" type="button" data-layer="ridge" style="--x:22%;--y:42%"><span>Background</span></button>
+            </div>
+            <div class="scene-layer scene-mid" data-depth="0.28">
+              <svg viewBox="0 0 1200 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect x="0" y="300" width="1200" height="200" fill="#2E6F73"/><path d="M430 318 C480 270 530 250 585 252 C625 254 650 240 690 248 C740 258 780 290 820 318Z" fill="#3B4A3F"/><ellipse cx="610" cy="282" rx="40" ry="9" fill="#5FA39A"/></svg>
+              <button class="hotspot" type="button" data-layer="island" style="--x:52%;--y:54%"><span>Middle ground</span></button>
+            </div>
+            <div class="scene-layer scene-front" data-depth="0.5">
+              <svg viewBox="0 0 1200 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 420 C180 390 300 400 420 430 S700 470 900 440 S1100 400 1200 410 V500 H0Z" fill="#1B3A2F"/><path d="M880 392 h120 l-18 14 h-86Z M930 392 v-34 M930 360 l22 26 h-22" fill="none" stroke="#0A2736" stroke-width="5" stroke-linejoin="round"/><path d="M850 396 h180" stroke="#0A2736" stroke-width="3"/></svg>
+              <button class="hotspot" type="button" data-layer="lake" style="--x:72%;--y:70%"><span>Foreground</span></button>
+            </div>
+          </div>
+          <div class="scene-panel">
+            <header class="checkpoint-head">
+              <p class="checkpoint-kicker">Checkpoint · Geographic parallax</p>
+              <h4 id="cp-volcano">Read the landscape in layers</h4>
+              <p class="checkpoint-hint">Scroll to feel the depth, then tap each marker to name its layer.</p>
+            </header>
+            <ul class="layer-list" id="layerList">
+              <li data-layer-item="ridge"><span class="layer-dot"></span><div><strong>Tagaytay Ridge</strong><p>The high rim on the north side of the caldera — a classic place to look down on the lake.</p></div></li>
+              <li data-layer-item="island"><span class="layer-dot"></span><div><strong>Volcano Island</strong><p>The active volcano at the lake's centre, with its own crater lake. Off-limits as a Permanent Danger Zone.</p></div></li>
+              <li data-layer-item="lake"><span class="layer-dot"></span><div><strong>Taal Lake</strong><p>The freshwater lake filling the caldera, fished by bangka from lakeshore towns like Talisay.</p></div></li>
+            </ul>
+            <div class="checkpoint-foot"><span class="stamp-chip" data-stamp-chip="taal-volcano"></span></div>
+          </div>
+        </section>
+      </article>
+
+      <!-- STOP 04 — MT. MACULOT -->
+      <article class="stop stop--tall" id="stop-maculot" data-stop="maculot" data-index="04" aria-labelledby="h-maculot">
+        <div class="shell tall-grid">
+          <figure class="tall-media">
+            <img src="assets/images/dest-maculot.jpg" alt="The forested summit of Mt. Maculot rising above green slopes" width="1280" height="960" loading="lazy" decoding="async">
+          </figure>
+          <div class="stop-intro">
+            <p class="stop-meta"><span class="stop-num">04</span> Cuenca · Mountain trail</p>
+            <h3 class="display stop-title" id="h-maculot">Mt. Maculot</h3>
+            <p>Cuenca's mountain is a favourite day climb. The prize is the Rockies, a rocky outcrop with Taal Lake laid out below. Mornings are cooler and clearer; register with local guides at the trailhead.</p>
+            <figure class="tall-inset">
+              <img src="assets/images/gallery-maculot-clouds.jpg" alt="Mt. Maculot's peak hidden in low cloud above farmland" width="1280" height="960" loading="lazy" decoding="async">
+              <figcaption>When the clouds sit on the summit</figcaption>
+            </figure>
+            <button class="link-btn" type="button" data-map-focus="maculot"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg> Mt. Maculot on the map</button>
+          </div>
+          <section class="checkpoint checkpoint--wide" aria-labelledby="cp-maculot" data-challenge="trivia-maculot">
+            <header class="checkpoint-head">
+              <p class="checkpoint-kicker">Checkpoint · Trail trivia</p>
+              <h4 id="cp-maculot">From the Rockies</h4>
+            </header>
+            <div class="trivia" data-trivia="trivia-maculot"></div>
+            <div class="checkpoint-foot"><span class="stamp-chip" data-stamp-chip="maculot"></span></div>
+          </section>
+        </div>
+      </article>
+
+      <!-- STOP 05 — ANILAO -->
+      <article class="stop stop--deep" id="stop-anilao" data-stop="anilao" data-index="05" aria-labelledby="h-anilao">
+        <div class="shell deep-grid">
+          <div class="stop-intro">
+            <p class="stop-meta"><span class="stop-num">05</span> Mabini · Verde Island Passage</p>
+            <h3 class="display stop-title" id="h-anilao">Anilao</h3>
+            <p>Mabini's coast faces the Verde Island Passage, described by marine scientists as a centre of shore-fish diversity. In Anilao, divers come for the small things: nudibranchs, frogfish, and reef life a short swim from shore.</p>
+            <button class="link-btn link-btn--light" type="button" data-map-focus="anilao"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg> Anilao on the map</button>
+          </div>
+          <figure class="deep-media deep-media--a">
+            <img src="assets/images/exp-islands.jpg" alt="Outrigger boats moored in calm water off Anilao" width="1280" height="960" loading="lazy" decoding="async">
+          </figure>
+          <figure class="deep-media deep-media--b">
+            <img src="assets/images/gallery-anilao-sunset.jpg" alt="Sunset over the sea at Anilao with a rocky shore in front" width="1200" height="800" loading="lazy" decoding="async">
+          </figure>
+          <section class="checkpoint checkpoint--glass" aria-labelledby="cp-anilao" data-challenge="listen-anilao">
+            <header class="checkpoint-head">
+              <p class="checkpoint-kicker">Checkpoint · Listen</p>
+              <h4 id="cp-anilao">Go below the surface</h4>
+              <p class="checkpoint-hint">Play the soundscape and stay for 10 seconds.</p>
+            </header>
+            <div id="anilaoPlayer"></div>
+            <div class="listen-meter" aria-hidden="true"><span id="listenFill"></span></div>
+            <div class="checkpoint-foot"><span class="stamp-chip" data-stamp-chip="anilao"></span></div>
+          </section>
+        </div>
+      </article>
+
+      <!-- STOP 06 — LAIYA -->
+      <article class="stop stop--wide" id="stop-laiya" data-stop="laiya" data-index="06" aria-labelledby="h-laiya">
+        <figure class="wide-media">
+          <img src="assets/images/dest-laiya.jpg" alt="The long, pale shoreline of Laiya Beach with hills rising behind" width="1280" height="855" loading="lazy" decoding="async">
+        </figure>
+        <div class="shell wide-body">
+          <div class="stop-intro">
+            <p class="stop-meta"><span class="stop-num">06</span> San Juan · Eastern shore</p>
+            <h3 class="display stop-title" id="h-laiya">Laiya</h3>
+            <p>The trail ends on the other side of the province. San Juan's Laiya is a long stretch of pale sand lined with resorts, where weekends slow down to the pace of the tide.</p>
+          </div>
+          <section class="checkpoint" aria-labelledby="cp-laiya" data-challenge="locate-laiya">
+            <header class="checkpoint-head">
+              <p class="checkpoint-kicker">Checkpoint · Find it on the map</p>
+              <h4 id="cp-laiya">Where is Laiya?</h4>
+              <p class="checkpoint-hint">Open the map and tap Laiya's pin yourself. Hint: look east.</p>
+            </header>
+            <div class="checkpoint-foot">
+              <button class="btn btn--primary btn--sm" type="button" id="locateLaiya"><svg class="icon" aria-hidden="true"><use href="#i-map"/></svg> Open the map</button>
+              <span class="stamp-chip" data-stamp-chip="laiya"></span>
+            </div>
+          </section>
+        </div>
+      </article>
+
+      <!-- TRAIL END -->
+      <section class="shell trail-end" aria-labelledby="trailEndTitle">
+        <p class="eyebrow">End of the trail</p>
+        <h3 class="display display--lg" id="trailEndTitle">Your passport, <em>so far.</em></h3>
+        <div class="trail-end-stamps" id="trailEndStamps"></div>
+        <div class="trail-end-actions">
+          <button class="btn btn--primary" type="button" data-open-passport>Open passport</button>
+          <button class="btn btn--quiet" type="button" data-pin-memory>Pin a memory <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
+        </div>
+      </section>
+    </section>
+
+    <!-- ============================== MEMORIES ============================== -->
+    <section class="memories" id="memories" aria-labelledby="memTitle">
+      <div class="shell">
+        <header class="memories-head">
+          <div>
+            <p class="eyebrow">Community memories</p>
+            <h2 class="display display--lg" id="memTitle">Photographs, stories, <em>and sound.</em></h2>
+          </div>
+          <div class="memories-side">
+            <p class="memories-note" id="memoryStorageNote">In this prototype, memories you pin are saved in this browser only — they are not uploaded or shared with other visitors.</p>
+            <button class="btn btn--primary" type="button" data-pin-memory><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg> Pin a memory</button>
+          </div>
+        </header>
+        <p class="memories-count" id="memoriesCount" role="status"></p>
+        <ul class="memory-grid" id="memoryGrid"></ul>
+      </div>
+    </section>
+
+    <!-- ============================== FOOTER ============================== -->
+    <footer class="footer">
+      <div class="shell footer-grid">
+        <div>
+          <p class="wordmark wordmark--footer">BARAKO</p>
+          <p class="footer-tag">Experience. Explore. Belong.</p>
+        </div>
+        <div class="footer-notes">
+          <p>An independent concept evolved from <em>Barako Trails</em>. Not affiliated with the Provincial Government of Batangas. Conditions, access and advisories change — confirm locally before you go.</p>
+          <p>Soundscapes are synthesized in your browser, not field recordings. Map data © OpenStreetMap contributors.</p>
+        </div>
+        <div class="footer-actions">
+          <button class="link-btn link-btn--light" type="button" id="openCredits">Photo credits</button>
+          <button class="link-btn link-btn--light" type="button" data-reset-progress>Reset passport</button>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- ============================== MAP VIEW ============================== -->
+  <section class="map-view" id="mapView" aria-label="Map of Batangas" hidden>
+    <div class="map-toolbar">
+      <div class="map-toolbar-row">
+        <button class="icon-btn" type="button" id="mapClose" aria-label="Close map"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button>
+        <div class="search" role="search">
+          <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+          <label class="visually-hidden" for="mapSearch">Search places and memories</label>
+          <input id="mapSearch" type="search" placeholder="Search Batangas" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="searchResults" aria-autocomplete="list">
+          <ul class="search-results" id="searchResults" role="listbox" hidden></ul>
+        </div>
+      </div>
+      <div class="chips" id="mapChips" role="group" aria-label="Filter by category"></div>
+    </div>
+    <div class="map-canvas" id="leafletMap"></div>
+    <div class="map-fallback" id="mapFallback" hidden>
+      <p><strong>The map couldn't load.</strong> Check your connection — the places are listed below.</p>
+      <ul id="fallbackList"></ul>
+    </div>
+    <div class="pick-banner" id="pickBanner" hidden role="status">
+      <span>Tap the map to place your pin</span>
+      <button class="btn btn--quiet-light btn--sm" type="button" id="pickCancel">Cancel</button>
+    </div>
+    <button class="fab" type="button" data-pin-memory id="mapFab"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg> Pin a memory</button>
+  </section>
+
+  <!-- ============================== TAB BAR ============================== -->
+  <nav class="tabbar" aria-label="App">
+    <a href="#home" class="tab" data-nav="home"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg><span>Home</span></a>
+    <a href="#journey" class="tab" data-nav="journey"><svg class="icon" aria-hidden="true"><use href="#i-route"/></svg><span>Journey</span></a>
+    <a href="#map" class="tab" data-nav="map"><svg class="icon" aria-hidden="true"><use href="#i-map"/></svg><span>Map</span></a>
+    <button type="button" class="tab" data-open-passport data-nav="passport"><svg class="icon" aria-hidden="true"><use href="#i-passport"/></svg><span>Passport</span><span class="tab-badge" data-stamp-count>0</span></button>
+  </nav>
+
+  <!-- ============================== SHEETS ============================== -->
+
+  <!-- Destination inspector: non-modal so the map stays usable -->
+  <dialog class="sheet sheet--inspector" id="inspector" aria-labelledby="inspTitle">
+    <div class="sheet-grabber" data-grabber><span></span></div>
+    <button class="sheet-close icon-btn" type="button" data-close aria-label="Close details"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    <div class="sheet-scroll" id="inspectorBody"></div>
+  </dialog>
+
+  <dialog class="sheet" id="passportSheet" aria-labelledby="passportTitle">
+    <div class="sheet-grabber" data-grabber><span></span></div>
+    <button class="sheet-close icon-btn" type="button" data-close aria-label="Close passport"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    <div class="sheet-scroll">
+      <header class="passport-head">
+        <p class="eyebrow">Explorer passport</p>
+        <h2 class="display" id="passportTitle">Batangas</h2>
+        <div class="passport-stats">
+          <div><span class="stat-n" data-stamp-count>0</span><span class="stat-l">of <span data-stamp-total>7</span> stamps</span></div>
+          <div><span class="stat-n" id="pStatTrail">0%</span><span class="stat-l">of trail explored</span></div>
+          <div><span class="stat-n" id="pStatLast">—</span><span class="stat-l">last stop</span></div>
+        </div>
+      </header>
+      <ul class="stamp-grid" id="stampGrid"></ul>
+      <p class="passport-foot">Progress is saved in this browser. <button class="link-btn" type="button" data-reset-progress>Reset passport</button></p>
+    </div>
+  </dialog>
+
+  <dialog class="sheet" id="memorySheet" aria-labelledby="memViewTitle">
+    <div class="sheet-grabber" data-grabber><span></span></div>
+    <button class="sheet-close icon-btn" type="button" data-close aria-label="Close memory"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    <div class="sheet-scroll" id="memoryBody"></div>
+  </dialog>
+
+  <dialog class="sheet sheet--form" id="pinSheet" aria-labelledby="pinTitle">
+    <div class="sheet-grabber" data-grabber><span></span></div>
+    <form class="pin-form" id="pinForm" novalidate>
+      <header class="pin-head">
+        <button class="text-btn" type="button" data-close>Cancel</button>
+        <h2 id="pinTitle">Pin a memory</h2>
+        <span class="pin-step-label" id="pinStepLabel">1 of 4</span>
+      </header>
+      <div class="pin-progress" aria-hidden="true"><span id="pinProgress"></span></div>
+
+      <div class="sheet-scroll pin-body">
+        <!-- STEP 1 -->
+        <fieldset class="pin-step" data-step="1">
+          <legend class="pin-legend">Where was this?</legend>
+          <div class="field">
+            <label for="pinPlaceSearch">Search places</label>
+            <input id="pinPlaceSearch" type="search" placeholder="Taal, Laiya, Anilao…" autocomplete="off">
+          </div>
+          <ul class="place-list" id="placeList" role="radiogroup" aria-label="Destinations"></ul>
+          <button class="btn btn--quiet btn--block" type="button" id="pickOnMap"><svg class="icon" aria-hidden="true"><use href="#i-locate"/></svg> Drop a custom pin on the map</button>
+          <p class="selected-loc" id="selectedLoc" role="status"></p>
+          <p class="field-error" id="err-location" role="alert"></p>
+        </fieldset>
+
+        <!-- STEP 2 -->
+        <fieldset class="pin-step" data-step="2" hidden>
+          <legend class="pin-legend">Add a photograph</legend>
+          <p class="field-help">JPEG, PNG or WebP, up to 10 MB. Location data inside the file is removed when it's resized.</p>
+          <div class="photo-drop" id="photoDrop">
+            <input class="visually-hidden" type="file" id="photoInput" accept="image/jpeg,image/png,image/webp">
+            <label for="photoInput" class="photo-empty" id="photoEmpty"><svg class="icon icon--lg" aria-hidden="true"><use href="#i-image"/></svg><span>Choose a photo</span></label>
+            <figure class="photo-preview" id="photoPreview" hidden>
+              <img id="photoImg" alt="Preview of your selected photo">
+              <figcaption>
+                <label for="photoInput" class="btn btn--quiet btn--sm">Replace</label>
+                <button class="btn btn--quiet btn--sm" type="button" id="photoRemove">Remove</button>
+              </figcaption>
+            </figure>
+          </div>
+          <p class="field-error" id="err-photo" role="alert"></p>
+        </fieldset>
+
+        <!-- STEP 3 -->
+        <fieldset class="pin-step" data-step="3" hidden>
+          <legend class="pin-legend">Tell the story</legend>
+          <div class="field"><label for="fTitle">Title <span class="opt">optional</span></label><input id="fTitle" maxlength="80" autocomplete="off"></div>
+          <div class="field"><label for="fCaption">Caption</label><input id="fCaption" maxlength="200" required aria-describedby="err-caption" autocomplete="off"><p class="field-error" id="err-caption" role="alert"></p></div>
+          <div class="field"><label for="fStory">Your story <span class="opt">optional</span></label><textarea id="fStory" rows="4" maxlength="1000"></textarea></div>
+          <div class="field"><label for="fName">Display name <span class="opt">optional</span></label><input id="fName" maxlength="40" autocomplete="nickname" placeholder="Anonymous explorer"></div>
+        </fieldset>
+
+        <!-- STEP 4 -->
+        <fieldset class="pin-step" data-step="4" hidden>
+          <legend class="pin-legend">Attach a soundscape <span class="opt">optional</span></legend>
+          <div class="segmented" role="radiogroup" aria-label="Sound source" id="soundTabs">
+            <button type="button" role="radio" aria-checked="true" data-sound="none">None</button>
+            <button type="button" role="radio" aria-checked="false" data-sound="record">Record</button>
+            <button type="button" role="radio" aria-checked="false" data-sound="file">Upload</button>
+            <button type="button" role="radio" aria-checked="false" data-sound="link">Link</button>
+          </div>
+          <div class="sound-pane" data-pane="record" hidden>
+            <p class="field-help">Record up to 30 seconds of ambient sound.</p>
+            <div class="recorder">
+              <button class="rec-btn" type="button" id="recBtn" aria-label="Start recording"><span></span></button>
+              <span class="rec-time" id="recTime">0:00 / 0:30</span>
+            </div>
+          </div>
+          <div class="sound-pane" data-pane="file" hidden>
+            <p class="field-help">MP3, M4A, WAV, OGG or WebM audio, up to 10 MB and 3 minutes.</p>
+            <input type="file" id="audioInput" accept="audio/mpeg,audio/mp4,audio/x-m4a,audio/aac,audio/wav,audio/x-wav,audio/ogg,audio/webm">
+          </div>
+          <div class="sound-pane" data-pane="link" hidden>
+            <div class="field"><label for="fLink">Spotify or YouTube link</label><input id="fLink" type="url" inputmode="url" placeholder="https://open.spotify.com/track/…" autocomplete="off" aria-describedby="err-link"><p class="field-help" id="linkParsed"></p></div>
+          </div>
+          <div id="soundPreview"></div>
+          <p class="field-error" id="err-link" role="alert"></p>
+          <p class="field-error" id="err-audio" role="alert"></p>
+        </fieldset>
+
+        <div class="submit-state" id="submitState" hidden role="status">
+          <div class="submit-bar"><span id="submitBar"></span></div>
+          <p id="submitText">Saving…</p>
+        </div>
+        <p class="field-error field-error--block" id="err-submit" role="alert"></p>
+      </div>
+
+      <footer class="pin-foot">
+        <button class="btn btn--quiet" type="button" id="pinBack">Back</button>
+        <button class="btn btn--primary" type="button" id="pinNext">Next</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="sheet sheet--compact" id="creditsSheet" aria-labelledby="creditsTitle">
+    <div class="sheet-grabber" data-grabber><span></span></div>
+    <button class="sheet-close icon-btn" type="button" data-close aria-label="Close credits"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    <div class="sheet-scroll">
+      <h2 class="sheet-title" id="creditsTitle">Photo credits</h2>
+      <p class="field-help">Photographs from the Barako Trails collection, via Wikimedia Commons. Follow each link for the original file and license.</p>
+      <ul class="credits" id="creditsList"></ul>
+      <p class="field-help">Map tiles © OpenStreetMap contributors. Soundscapes are original in-browser syntheses.</p>
+    </div>
+  </dialog>
+
+  <dialog class="alert" id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+    <h2 id="confirmTitle">Are you sure?</h2>
+    <p id="confirmText"></p>
+    <div class="alert-actions">
+      <button type="button" value="cancel" id="confirmCancel">Cancel</button>
+      <button type="button" value="ok" id="confirmOk" class="destructive">Reset</button>
+    </div>
+  </dialog>
+
+  <div class="toast-region" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="scripts/data.js"></script>
+  <script src="scripts/ui.js"></script>
+  <script src="scripts/audio.js"></script>
+  <script src="scripts/passport.js"></script>
+  <script src="scripts/challenges.js"></script>
+  <script src="scripts/journey.js"></script>
+  <script src="scripts/map.js"></script>
+  <script src="scripts/memories.js"></script>
+  <script src="scripts/navigation.js"></script>
+  <script src="scripts/app.js"></script>
+</body>
+</html>

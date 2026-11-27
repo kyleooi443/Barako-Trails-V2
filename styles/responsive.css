@@ -1,0 +1,114 @@
+/* ==========================================================================
+   BARAKO — responsive.css
+   Mobile-first. 600 = large phone/tablet, 900 = desktop chrome, 1200 = wide.
+   ========================================================================== */
+
+@media (max-width: 380px) {
+  .btn { padding: 0 18px; }
+  .passport-pill-label { display: none; }
+  .trailbar-nodes a { width: 18px; }
+}
+
+@media (min-width: 600px) {
+  .intro-grid { grid-template-columns: 1fr 1fr; gap: 64px; }
+  .stamp-grid { grid-template-columns: repeat(3, 1fr); }
+  .memory-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .collage-grid { grid-template-columns: 1fr 1fr; }
+  .collage-grid .stop-intro { grid-column: 1 / -1; }
+  .collage-b { margin-top: 64px; }
+  .collage-grid .pullquote { grid-column: 1 / -1; justify-self: center; }
+  .collage-grid .checkpoint--wide { grid-column: 1 / -1; }
+  .deep-grid { grid-template-columns: 1fr 1fr; }
+  .deep-grid .stop-intro, .deep-grid .checkpoint { grid-column: 1 / -1; }
+  .deep-media--b { margin-top: 56px; }
+  .scene-panel { max-width: 560px; margin-inline: auto; }
+  .trivia-options { grid-template-columns: 1fr 1fr; }
+}
+
+@media (min-width: 900px) {
+  body { padding-bottom: 0; }
+  :root { --chrome-bottom: 24px; }
+
+  /* Desktop chrome: top navigation replaces the tab bar */
+  .tabbar { display: none; }
+  .topnav { display: flex; gap: 4px; padding: 4px; border-radius: 999px; }
+  .topnav a {
+    padding: 8px 16px; border-radius: 999px; text-decoration: none; font-size: 0.9375rem; font-weight: 500;
+    transition: background 0.2s;
+  }
+  .topnav a:hover { background: rgba(127, 127, 127, 0.14); }
+  .topnav a.is-active { background: rgba(127, 127, 127, 0.18); font-weight: 600; }
+  .topbar { padding-top: calc(16px + var(--sat)); padding-bottom: 16px; }
+  .trailbar { top: calc(84px + var(--sat)); }
+  .trailbar-inner { max-width: 720px; }
+
+  .hero-inner { padding-bottom: 96px; }
+  .scroll-cue { bottom: 96px; }
+
+  .stop-bleed-body { grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
+  .stop--bleed .stop-intro { padding: 36px 36px 0 0; }
+  .stop-bleed-body .checkpoint { margin-top: 36px; }
+
+  .collage-grid { grid-template-columns: 5fr 4fr 3fr; gap: 32px; }
+  .collage-grid .stop-intro { grid-column: 1; grid-row: 1 / span 2; }
+  .collage-a { grid-column: 2; grid-row: 1; }
+  .collage-b { grid-column: 3; grid-row: 1; margin-top: 140px; }
+  .collage-b img { aspect-ratio: 3 / 4; }
+  .collage-grid .pullquote { grid-column: 2 / -1; grid-row: 2; justify-self: start; }
+  .collage-grid .checkpoint--wide { grid-column: 1 / -1; }
+
+  .interlude-grid { grid-template-columns: 1fr 1fr; gap: 72px; align-items: start; }
+
+  .scene { height: min(86vh, 760px); }
+  .scene-panel { position: absolute; right: var(--gutter); bottom: 40px; margin: 0; width: 400px; }
+  .checkpoint--scene { position: relative; }
+
+  .tall-grid { grid-template-columns: 6fr 5fr; gap: 64px; align-items: start; }
+  .tall-media { position: sticky; top: calc(160px + var(--sat)); }
+  .tall-grid .checkpoint--wide { grid-column: 2; }
+
+  .deep-grid { grid-template-columns: 5fr 4fr 3fr; gap: 28px; }
+  .deep-grid .stop-intro { grid-column: 1; grid-row: 1 / span 2; }
+  .deep-media--a { grid-column: 2 / -1; grid-row: 1; }
+  .deep-media--b { grid-column: 3; grid-row: 2; margin-top: 0; }
+  .deep-grid .checkpoint { grid-column: 2; grid-row: 2; }
+
+  .wide-body { grid-template-columns: 1fr 1fr; gap: 64px; }
+
+  .memories-head { grid-template-columns: 1.4fr 1fr; align-items: end; }
+  .memory-grid { grid-template-columns: repeat(4, 1fr); }
+  .footer-grid { grid-template-columns: 1fr 2fr auto; }
+
+  /* Sheets become centred cards; inspector becomes a side panel */
+  .sheet:not(.sheet--inspector) {
+    inset: 0; margin: auto; border-radius: var(--r-lg); max-height: min(86vh, 860px);
+  }
+  .sheet:not(.sheet--inspector)[open] { animation: alert-in 0.35s var(--spring); }
+  .sheet:not(.sheet--inspector).is-closing { animation: fade-out 0.2s ease forwards; }
+  .sheet--form { height: min(86vh, 820px); }
+  .sheet-grabber { visibility: hidden; height: 16px; }
+
+  .sheet--inspector {
+    inset: calc(96px + var(--sat)) 16px 16px auto; margin: 0;
+    width: 420px; max-width: calc(100vw - 32px); max-height: none; border-radius: var(--r-lg);
+  }
+  .sheet--inspector[open] { animation: panel-in 0.45s var(--spring); }
+  .sheet--inspector.is-closing { animation: panel-out 0.25s var(--ease) forwards; }
+  .sheet--inspector .sheet-scroll { padding-bottom: 28px; }
+  .map-canvas .leaflet-top.leaflet-right { top: calc(140px + var(--sat)); }
+  .sheet--inspector { top: calc(140px + var(--sat)); }
+  .map-canvas .leaflet-control-attribution { margin-bottom: 0 !important; }
+  .map-toolbar { flex-direction: row; grid-template-columns: minmax(320px, 440px) 1fr; align-items: center; padding-top: calc(84px + var(--sat)); }
+  .fab { bottom: 32px; }
+  .pick-banner { bottom: 32px; }
+}
+
+@media (min-width: 900px) {
+  /* keep the topbar visible above the map view on desktop */
+  .map-view { top: 0; }
+  html.map-open .topbar { color: var(--ink); background: rgba(248, 248, 245, 0.9); z-index: 45; }
+}
+
+@media (min-width: 1200px) {
+  .stamp-grid { grid-template-columns: repeat(4, 1fr); }
+}
